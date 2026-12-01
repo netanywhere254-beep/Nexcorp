@@ -67,3 +67,13 @@ Route::middleware(['auth','verified'])->prefix('trace-find')->group(function(){
  Route::post('/phone/verify-code',[TracePhoneVerificationController::class,'verify'])->middleware('throttle:6,1');
  Route::post('/cases',[TraceCaseController::class,'store'])->middleware('throttle:5,1');
 });
+
+
+// Server-side Memory Node gateway. Tenant and bank are resolved from the
+// authenticated active organization; clients never submit a bank identifier.
+Route::middleware(['auth', 'verified', 'organization.active'])
+    ->prefix('api/ai/memory')
+    ->group(function () {
+        Route::post('/retain', [\\App\\Http\\Controllers\\MemoryNodeController::class, 'retain'])->middleware('throttle:10,1');
+        Route::post('/recall', [\\App\\Http\\Controllers\\MemoryNodeController::class, 'recall'])->middleware('throttle:20,1');
+    });
