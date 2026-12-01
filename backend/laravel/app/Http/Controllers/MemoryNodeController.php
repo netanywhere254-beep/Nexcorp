@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Services\\MemoryNodeGateway;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Gate;
+use App\Services\MemoryNodeGateway;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use RuntimeException;
 use Throwable;
 
@@ -13,9 +13,6 @@ class MemoryNodeController extends Controller
 {
     public function retain(Request $request, MemoryNodeGateway $gateway): JsonResponse
     {
-        $organization = $request->attributes->get('activeOrganization');
-        Gate::authorize('useMemory', $organization);
-
         $organization = $request->attributes->get('activeOrganization');
         Gate::authorize('useMemory', $organization);
 
@@ -38,6 +35,9 @@ class MemoryNodeController extends Controller
 
     public function recall(Request $request, MemoryNodeGateway $gateway): JsonResponse
     {
+        $organization = $request->attributes->get('activeOrganization');
+        Gate::authorize('useMemory', $organization);
+
         $validated = $request->validate([
             'product' => ['required', 'string', 'in:nexora,nexisp,loopza,nexbook'],
             'query' => ['required', 'string', 'min:2', 'max:2000'],
