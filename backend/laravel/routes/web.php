@@ -4,6 +4,7 @@ use App\Http\Controllers\GovernanceApprovalController;
 use App\Http\Controllers\GroupAuthorityController;
 use App\Http\Controllers\GroupStaffOtpController;
 use App\Http\Controllers\NexCoreAiController;
+use App\Http\Controllers\MemoryNodeController;
 use App\Http\Controllers\OrganizationContextController;
 use App\Http\Controllers\OrganizationStaffOtpController;
 use App\Http\Controllers\PasswordRecoveryController;
@@ -74,6 +75,6 @@ Route::middleware(['auth','verified'])->prefix('trace-find')->group(function(){
 Route::middleware(['auth', 'verified', 'organization.active'])
     ->prefix('api/ai/memory')
     ->group(function () {
-        Route::post('/retain', [\\App\\Http\\Controllers\\MemoryNodeController::class, 'retain'])->middleware('throttle:10,1');
-        Route::post('/recall', [\\App\\Http\\Controllers\\MemoryNodeController::class, 'recall'])->middleware('throttle:20,1');
+        Route::post('/retain', [MemoryNodeController::class, 'retain'])->middleware('throttle:10,1');
+        Route::post('/recall', [MemoryNodeController::class, 'recall'])->middleware('throttle:20,1');
     });
