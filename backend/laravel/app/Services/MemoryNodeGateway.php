@@ -16,7 +16,7 @@ class MemoryNodeGateway
 
     public function retain(Organization $organization, User $user, string $product, string $content, string $sourceRef): array
     {
-        $bank = $this->authorizeAndResolveBank($organization, $product, 'retain');
+        $bank = $this->authorizeAndResolveBank($organization, $user, $product, 'retain');
         $requestId = (string) Str::uuid();
         $context = "Nexora product={$product}; organization_id={$organization->id}; source_ref={$sourceRef}; actor_id={$user->id}";
 
@@ -39,7 +39,7 @@ class MemoryNodeGateway
 
     public function recall(Organization $organization, User $user, string $product, string $query): array
     {
-        $bank = $this->authorizeAndResolveBank($organization, $product, 'recall');
+        $bank = $this->authorizeAndResolveBank($organization, $user, $product, 'recall');
         $requestId = (string) Str::uuid();
 
         $response = $this->client()->post($this->endpoint($bank, '/memories/recall'), [
@@ -56,7 +56,7 @@ class MemoryNodeGateway
         ];
     }
 
-    private function authorizeAndResolveBank(Organization $organization, string $product, string $action): string
+    private function authorizeAndResolveBank(Organization $organization, User $user, string $product, string $action): string
     {
         if (! in_array($product, self::PRODUCTS, true)) {
             throw new RuntimeException('Unsupported memory product.');
@@ -71,6 +71,19 @@ class MemoryNodeGateway
             ->exists();
 
         if (! $entitled) {
+            AuditLog::create([
+                'organization_id' => $organization->id,
+                'actor_user_id' => $user->id,
+                'action' => 'ai.memory.denied',
+                'subject_type' => 'memory_bank',
+                'subject_id' => "nexora-org-{$organization->id}-{$product}",
+                'metadata' => [
+                    'product' => $product,
+                    'operation' => $action,
+                    'reason' => 'missing_feature_entitlement',
+                ],
+            ]);
+
             throw new RuntimeException('Memory access is not enabled for this organization and product.');
         }
 
