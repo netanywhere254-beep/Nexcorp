@@ -62,6 +62,25 @@ class MemoryNodeGateway
             throw new RuntimeException('Unsupported memory product.');
         }
 
+        // Enforce role and active membership inside the gateway as well as at
+        // HTTP controllers: core AI invokes this service directly.
+        if (! Gate::allows('useMemory', $organization)) {
+            AuditLog::create([
+                'organization_id' => $organization->id,
+                'actor_user_id' => $user->id,
+                'action' => 'ai.memory.denied',
+                'subject_type' => 'organization',
+                'subject_id' => (string) $organization->id,
+                'metadata' => [
+                    'product' => $product,
+                    'operation' => $action,
+                    'reason' => 'role_not_authorized',
+                ],
+            ]);
+
+            throw new RuntimeException('You are not authorized to use organization memory.');
+        }
+
         $feature = "memory.{$action}";
         $entitled = AiFeatureEntitlement::query()
             ->where('organization_id', $organization->id)
