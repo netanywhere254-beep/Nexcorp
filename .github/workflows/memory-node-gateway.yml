@@ -8,7 +8,7 @@ on:
       - 'infra/.env.primary.example'
       - '.github/workflows/memory-node-gateway.yml'
   push:
-    branches: [feature/memory-node-gateway]
+    branches: ['feature/memory-node-gateway*']
     paths:
       - 'backend/laravel/**'
       - 'infra/.env.primary.example'
