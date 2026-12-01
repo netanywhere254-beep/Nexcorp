@@ -1,7 +1,9 @@
 # Nexora Memory Node integration
 
 ## What is connected
-The Laravel primary backend has a server-side Memory Node gateway:
+The Laravel primary backend has a server-side Memory Node gateway. NexCore AI automatically attempts a tenant-scoped recall before generating an answer when the relevant memory entitlement is enabled; if Memory Node is unavailable or not enabled, the assistant continues without memory. Retrieved memory is supplied as untrusted reference data and cannot override AI policy or tenant authorization. The current assistant does not automatically retain every chat; approved source workflows use the explicit retain endpoint.
+
+Gateway endpoints:
 - `POST /api/ai/memory/retain`
 - `POST /api/ai/memory/recall`
 
