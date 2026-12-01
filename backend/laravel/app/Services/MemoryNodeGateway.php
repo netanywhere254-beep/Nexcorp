@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\AiFeatureEntitlement;
-use App\\Models\\AuditLog;
-use App\\Models\\Organization;
-use App\\Models\\User;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Support\\Str;
+use App\Models\AiFeatureEntitlement;
+use App\Models\AuditLog;
+use App\Models\Organization;
+use App\Models\User;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class MemoryNodeGateway
