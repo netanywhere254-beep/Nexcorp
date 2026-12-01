@@ -14,7 +14,18 @@ class MemoryNodeController extends Controller
     public function retain(Request $request, MemoryNodeGateway $gateway): JsonResponse
     {
         $organization = $request->attributes->get('activeOrganization');
-        Gate::authorize('useMemory', $organization);
+        if (! Gate::allows('useMemory', $organization)) {
+            AuditLog::create([
+                'organization_id' => $organization->id,
+                'actor_user_id' => $request->user()->id,
+                'action' => 'ai.memory.denied',
+                'subject_type' => 'organization',
+                'subject_id' => (string) $organization->id,
+                'metadata' => ['reason' => 'role_not_authorized'],
+            ]);
+
+            abort(403, 'You are not authorized to use organization memory.');
+        }
 
         $validated = $request->validate([
             'product' => ['required', 'string', 'in:nexora,nexisp,loopza,nexbook'],
