@@ -1,0 +1,39 @@
+name: Nexora Memory Gateway checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/laravel/**'
+      - 'infra/.env.primary.example'
+      - '.github/workflows/memory-node-gateway.yml'
+  push:
+    branches: [feature/memory-node-gateway]
+    paths:
+      - 'backend/laravel/**'
+      - 'infra/.env.primary.example'
+      - '.github/workflows/memory-node-gateway.yml'
+
+jobs:
+  laravel-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml
+          coverage: none
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish
+      - name: Resolve and install dependencies
+        run: composer update --no-interaction --prefer-dist
+      - name: PHP syntax
+        run: find app routes config -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Register Memory Node routes
+        run: php artisan route:list --path=api/ai/memory
+      - name: Laravel test suite
+        run: vendor/bin/phpunit
