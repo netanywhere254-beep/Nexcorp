@@ -66,7 +66,7 @@ class MemoryNodeGateway
 
         // Enforce role and active membership inside the gateway as well as at
         // HTTP controllers: core AI invokes this service directly.
-        if (! Gate::allows('useMemory', $organization)) {
+        if (! Gate::forUser($user)->allows('useMemory', $organization)) {
             AuditLog::create([
                 'organization_id' => $organization->id,
                 'actor_user_id' => $user->id,
