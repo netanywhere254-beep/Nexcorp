@@ -9,7 +9,7 @@ use RuntimeException;
 
 class NexCoreAiController extends Controller
 {
-    public function assist(Request $request, NexCoreAiService $ai): JsonResponse
+    public function assist(Request $request, NexCoreAiService $ai, MemoryNodeGateway $memory): JsonResponse
     {
         $validated = $request->validate([
             'feature' => ['required', 'string', 'in:general,nexisp.support,loopza.marketing'],
@@ -20,7 +20,7 @@ class NexCoreAiController extends Controller
         abort_unless($organization, 409, 'An active organization context is required.');
 
         try {
-            $result = $ai->assist($organization, $request->user(), $validated['feature'], $validated['message']);
+            $result = $ai->assist($organization, $request->user(), $validated['feature'], $validated['message'], $memory);
 
             return response()->json(['status' => 'success', 'data' => $result]);
         } catch (RuntimeException $exception) {
