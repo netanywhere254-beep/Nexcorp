@@ -6,6 +6,7 @@ use App\Models\AiFeatureEntitlement;
 use App\Models\AuditLog;
 use App\Models\Organization;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -24,6 +25,7 @@ class MemoryNodeGateway
             'items' => [[
                 'content' => $content,
                 'context' => $context,
+                'document_id' => 'nx-' . hash('sha256', $organization->id . '|' . $product . '|' . $sourceRef),
             ]],
         ]);
         $response->throw();
