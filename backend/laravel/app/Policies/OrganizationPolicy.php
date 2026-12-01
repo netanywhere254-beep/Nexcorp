@@ -32,6 +32,11 @@ class OrganizationPolicy
         return $this->hasAnyRole($user, $organization, ['owner', 'admin', 'manager', 'support']);
     }
 
+    public function useMemory(User $user, Organization $organization): bool
+    {
+        return $this->hasAnyRole($user, $organization, ['owner', 'admin', 'manager', 'it_manager']);
+    }
+
     private function hasAnyRole(User $user, Organization $organization, array $roles): bool
     {
         if (! $this->hasActiveMembership($user, $organization)) {

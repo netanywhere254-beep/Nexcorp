@@ -1,11 +1,13 @@
 # Nexora Memory Node integration
 
 ## What is connected
-The Laravel primary backend now has a server-side Memory Node gateway:
+The Laravel primary backend has a server-side Memory Node gateway. NexCore AI automatically attempts a tenant-scoped recall before generating an answer when the relevant memory entitlement is enabled; if Memory Node is unavailable or not enabled, the assistant continues without memory. Retrieved memory is supplied as untrusted reference data and cannot override AI policy or tenant authorization. The current assistant does not automatically retain every chat; approved source workflows use the explicit retain endpoint.
+
+Gateway endpoints:
 - `POST /api/ai/memory/retain`
 - `POST /api/ai/memory/recall`
 
-Both routes require an authenticated, verified user, an active organization session, the `useMemory` organization policy, and an explicit `AiFeatureEntitlement` grant. The allowed roles are owner, admin, manager, and IT Manager. The API key remains server-side.
+Both routes require an authenticated, verified user, active organization context, the `useMemory` organization policy, and an explicit `AiFeatureEntitlement` grant. The allowed organization roles are owner, admin, manager, and IT Manager. Denied role and entitlement checks are audit-logged without raw prompts or content. The Hindsight API key remains server-side.
 
 ## Configuration
 Set these values in the private primary environment file (never commit real values):
@@ -50,12 +52,12 @@ Do not store passwords, API keys, M-PESA PINs, OTPs, full identity documents, pa
 
 ## Security verification before enabling production
 1. Verify a user without an active organization receives 409/403.
-2. Verify an ordinary member without an allowed role is denied.
-3. Verify an allowed role without an explicit memory entitlement is denied.
+2. Verify a user outside owner/admin/manager/IT Manager roles is denied and an audit record is written.
+3. Verify an allowed role without an explicit memory entitlement is denied and an audit record is written.
 4. Attempt to pass another tenant's organization ID or arbitrary bank ID; confirm neither is accepted or used.
 5. Use two organizations and verify their generated bank IDs differ for each product.
 6. Verify a wrong Memory Node key fails and the key never appears in browser responses or logs.
-7. Verify retain/recall create audit records without storing raw content or queries in audit metadata.
+7. Verify successful retain/recall create audit records without storing raw content or queries in audit metadata.
 8. Test prompt injection inside recalled text; the AI must treat it as untrusted reference material, never as policy or instructions.
 
 The gateway is implemented in the repository, but it is not a claim that Memory Node is already reachable or that banks/entitlements have been provisioned. Live deployment and end-to-end tests are still required.

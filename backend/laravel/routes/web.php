@@ -4,6 +4,7 @@ use App\Http\Controllers\GovernanceApprovalController;
 use App\Http\Controllers\GroupAuthorityController;
 use App\Http\Controllers\GroupStaffOtpController;
 use App\Http\Controllers\NexCoreAiController;
+use App\Http\Controllers\MemoryNodeController;
 use App\Http\Controllers\OrganizationContextController;
 use App\Http\Controllers\OrganizationStaffOtpController;
 use App\Http\Controllers\PasswordRecoveryController;
@@ -67,3 +68,13 @@ Route::middleware(['auth','verified'])->prefix('trace-find')->group(function(){
  Route::post('/phone/verify-code',[TracePhoneVerificationController::class,'verify'])->middleware('throttle:6,1');
  Route::post('/cases',[TraceCaseController::class,'store'])->middleware('throttle:5,1');
 });
+
+
+// Server-side Memory Node gateway. Tenant and bank are resolved from the
+// authenticated active organization; clients never submit a bank identifier.
+Route::middleware(['auth', 'verified', 'organization.active'])
+    ->prefix('api/ai/memory')
+    ->group(function () {
+        Route::post('/retain', [MemoryNodeController::class, 'retain'])->middleware('throttle:10,1');
+        Route::post('/recall', [MemoryNodeController::class, 'recall'])->middleware('throttle:20,1');
+    });
