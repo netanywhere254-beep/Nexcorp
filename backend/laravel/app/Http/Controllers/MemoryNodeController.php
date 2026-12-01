@@ -5,6 +5,7 @@ namespace App\\Http\\Controllers;
 use App\\Services\\MemoryNodeGateway;
 use Illuminate\\Http\\JsonResponse;
 use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Gate;
 use RuntimeException;
 use Throwable;
 
@@ -12,6 +13,12 @@ class MemoryNodeController extends Controller
 {
     public function retain(Request $request, MemoryNodeGateway $gateway): JsonResponse
     {
+        $organization = $request->attributes->get('activeOrganization');
+        Gate::authorize('useMemory', $organization);
+
+        $organization = $request->attributes->get('activeOrganization');
+        Gate::authorize('useMemory', $organization);
+
         $validated = $request->validate([
             'product' => ['required', 'string', 'in:nexora,nexisp,loopza,nexbook'],
             'content' => ['required', 'string', 'min:3', 'max:12000'],
