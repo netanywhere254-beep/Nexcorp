@@ -1,0 +1,74 @@
+<?php
+
+namespace App\\Http\\Controllers;
+
+use App\\Services\\MemoryNodeGateway;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use RuntimeException;
+use Throwable;
+
+class MemoryNodeController extends Controller
+{
+    public function retain(Request $request, MemoryNodeGateway $gateway): JsonResponse
+    {
+        $validated = $request->validate([
+            'product' => ['required', 'string', 'in:nexora,nexisp,loopza,nexbook'],
+            'content' => ['required', 'string', 'min:3', 'max:12000'],
+            'source_ref' => ['required', 'string', 'min:1', 'max:180'],
+        ]);
+
+        return $this->run(function () use ($request, $gateway, $validated) {
+            return $gateway->retain(
+                $request->attributes->get('activeOrganization'),
+                $request->user(),
+                $validated['product'],
+                $validated['content'],
+                $validated['source_ref']
+            );
+        });
+    }
+
+    public function recall(Request $request, MemoryNodeGateway $gateway): JsonResponse
+    {
+        $validated = $request->validate([
+            'product' => ['required', 'string', 'in:nexora,nexisp,loopza,nexbook'],
+            'query' => ['required', 'string', 'min:2', 'max:2000'],
+        ]);
+
+        return $this->run(function () use ($request, $gateway, $validated) {
+            return $gateway->recall(
+                $request->attributes->get('activeOrganization'),
+                $request->user(),
+                $validated['product'],
+                $validated['query']
+            );
+        });
+    }
+
+    private function run(callable $operation): JsonResponse
+    {
+        try {
+            return response()->json(['status' => 'success', 'data' => $operation()]);
+        } catch (RuntimeException $exception) {
+            $status = match ($exception->getMessage()) {
+                'Memory Node is not configured.' => 503,
+                'Memory access is not enabled for this organization and product.' => 403,
+                'Unsupported memory product.' => 422,
+                default => 502,
+            };
+
+            return response()->json([
+                'status' => 'unavailable',
+                'message' => $exception->getMessage(),
+            ], $status);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'status' => 'unavailable',
+                'message' => 'Memory Node could not complete the request.',
+            ], 502);
+        }
+    }
+}
