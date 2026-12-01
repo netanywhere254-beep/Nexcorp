@@ -22,7 +22,7 @@ class NexCoreAiService
         'loopza.marketing' => 'You assist Loopza users with ethical marketing strategy, campaign ideas, audience messaging, and performance interpretation. Do not claim a campaign was published or changed.',
     ];
 
-    public function assist(Organization $organization, User $user, string $feature, string $message, MemoryNodeGateway $memory): array
+    public function assist(Organization $organization, User $user, string $feature, string $message, ?MemoryNodeGateway $memory = null): array
     {
         $requestId = (string) Str::uuid();
         $startedAt = microtime(true);
@@ -43,6 +43,7 @@ class NexCoreAiService
         }
 
         $maxOutputTokens = $this->reserveBudget($organization);
+        $memory ??= app(MemoryNodeGateway::class);
         $memoryContext = '';
         $memoryProduct = match ($feature) {
             'nexisp.support' => 'nexisp',
